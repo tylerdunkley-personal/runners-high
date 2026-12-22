@@ -25,7 +25,7 @@ $('#fx').addEventListener('click', () => { const off = document.body.classList.t
 if(storage.get('rh-crt','on') === 'off') $('#fx').click();
 const updateClock = () => { const d = new Date(); $('#clock').textContent = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); $('#clock').dateTime = d.toISOString(); }; updateClock(); setInterval(updateClock,1000);
 let toastTimer; function toast(message) { $('#toast').textContent = message; $('#toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').hidden = true, 3500); }
-focusWindow('welcome');
+renderTasks();
 
 // Two original procedural demo tracks, generated locally. Replace with band audio in content.json.
 let tracks = [{title:'After Hours', subtitle:'OS demo • original chiptune loop', demo:0}, {title:'Dial-up Daydream', subtitle:'OS demo • original chiptune loop', demo:1}];
