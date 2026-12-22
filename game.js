@@ -1,6 +1,6 @@
 'use strict';
-// Original four-lane rhythm game. The note chart and practice riff share an AudioContext clock.
-// This soundtrack is original demo audio; no Runner's High recording or commercial game assets are used.
+// Five frets, with all note times measured on the Web Audio clock.
+let countInSource, separateCountIn=false;
 const canvas = $('#game-canvas'), ctx = canvas.getContext('2d');
 const laneColors = ['#9de44e', '#ee4c51', '#f9d34e', '#60a9ff', '#ff963d'];
 const laneKeys = ['KeyA', 'KeyS', 'KeyD', 'KeyJ', 'KeyK'];
@@ -38,10 +38,42 @@ function createPracticeBuffer(){
   }
   return out;
 }
-function disconnectGameAudio(){if(gameSource){gameSource.onended=null;try{gameSource.stop();}catch{}gameSource.disconnect();gameSource=null;}}
-function startGameSource(){gameSource=gameContext.createBufferSource();gameSource.buffer=gameBuffer;gameSource.connect(gameContext.destination);gameStartTime=gameContext.currentTime;gameSource.start(0,gameOffset);gameSource.onended=()=>{if(gameState==='running')finishGame();};}
+function disconnectGameAudio(){
+  for(const source of [gameSource,countInSource]){
+    if(!source) continue;
+    source.onended=null;
+    try{source.stop();}catch{}
+    source.disconnect();
+  }
+  gameSource=countInSource=null;
+}
+function startGameSource(){
+  const makeSource=buffer=>{
+    const source=gameContext.createBufferSource();
+    source.buffer=buffer;
+    source.connect(gameContext.destination);
+    return source;
+  };
+  gameSource=makeSource(gameBuffer);
+  // Hosted audio stays in stereo. Local imports and Soundcheck already include clicks.
+  const lead=separateCountIn?2:0;
+  if(gameOffset<lead){
+    const sr=gameContext.sampleRate;
+    const clicks=gameContext.createBuffer(1,lead*sr,sr);
+    const data=clicks.getChannelData(0);
+    for(let i=0;i<data.length;i++){
+      const t=i/sr;
+      data[i]=Math.sin(2*Math.PI*1000*t)*.08*Math.exp(-(t%.5)*90);
+    }
+    countInSource=makeSource(clicks);
+  }
+  gameStartTime=gameContext.currentTime;
+  if(countInSource)countInSource.start(gameStartTime,gameOffset);
+  gameSource.start(gameStartTime+Math.max(0,lead-gameOffset),Math.max(0,gameOffset-lead));
+  gameSource.onended=()=>{if(gameState==='running')finishGame();};
+}
 async function startGame(){
-  if(gameState==='loading')return;
+  if(gameState==='loading'||$('#game-start').disabled)return;
   cancelAnimationFrame(frame);disconnectGameAudio();gameState='loading';$('#game-start').disabled=true;$('#game-pause').disabled=true;$('#game-boost').disabled=true;
   $('#game-status').textContent='Plugging in…';drawGame();
   try{
@@ -141,8 +173,8 @@ function drawGame(){
     ctx.fillStyle='#ed6555';ctx.fillRect(0,497,Math.min(t/songLength,1)*720,3);
   }else{
     ctx.fillStyle='#111111ed';ctx.fillRect(85,106,550,177);ctx.strokeStyle='#a7a18d';ctx.lineWidth=1;ctx.strokeRect(85,106,550,177);ctx.textAlign='center';ctx.fillStyle='#ef5143';ctx.font='bold 39px monospace';
-    ctx.fillText(gameState==='finished'?'ENCORE?':gameState==='paused'?'HOLD THAT NOTE.':gameState==='loading'?'PLUGGING IN…':'MAKE SOME NOISE.',360,154);
-    ctx.fillStyle='#ded7c6';ctx.font='11px monospace';ctx.fillText(gameState==='finished'?`SCORE ${score}  /  ${Math.round(hits/chart.length*100)}% HIT  /  COMBO ${maxCombo}`:gameState==='paused'?'INTERMISSION':'SOUNDCHECK / 303',360,191);
+    ctx.fillText(gameState==='finished'?'ENCORE?':gameState==='paused'?'HOLD THAT NOTE.':gameState==='loading'?'PLUGGING IN…':separateCountIn?songTitle.toUpperCase().slice(0,20):'MAKE SOME NOISE.',360,154);
+    ctx.fillStyle='#ded7c6';ctx.font='11px monospace';ctx.fillText(gameState==='finished'?`SCORE ${score}  /  ${Math.round(hits/chart.length*100)}% HIT  /  COMBO ${maxCombo}`:gameState==='paused'?'INTERMISSION':separateCountIn?chart.length+' NOTES  /  '+Math.floor(songAudioDuration/60)+':'+String(Math.floor(songAudioDuration%60)).padStart(2,'0'):'SOUNDCHECK / 303',360,191);
     ctx.fillStyle='#aaa498';ctx.font='10px monospace';ctx.fillText(gameState==='finished'?'YOUR HIGH SCORE STAYS ON THIS COMPUTER.':gameState==='paused'?'Ⅱ':'A · S · D · J · K',360,220);
     ctx.font='8px monospace';ctx.fillText(songId==='demo'?'SOUNDCHECK / ORIGINAL RIFF':chartLabel==='AUTO CHART'?'TAPE / AUTO':'TAPE / CUSTOM',360,254);
   }

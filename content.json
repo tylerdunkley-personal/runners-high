@@ -18,5 +18,12 @@
       "height": 274
     }
   ],
-  "gameTracks": []
+  "gameTracks": [
+    {
+      "title": "Rat Motel",
+      "audio": "media/rat-motel.mp3",
+      "chart": "charts/rat-motel.json",
+      "default": true
+    }
+  ]
 }

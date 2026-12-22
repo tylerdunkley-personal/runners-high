@@ -21,7 +21,7 @@ Run `python3 -m http.server 8000` from this folder and open http://localhost:800
 
 - Punk/DIY desktop: photocopy grain, cut-paper lettering, tape, a Rat Motel neon sign, draggable windows, start menu, and optional CRT overlay.
 - rhTunes defaults to the official Bandcamp stream of Rat Motel. THE BAND / MY MIXTAPE switches between the embed and the portable player with local audio imports and clearly labeled original demo loops.
-- RAT ARCADE is a five-fret rhythm game with A/S/D/J/K and multi-touch frets, audio-clock timing, a 36-second original guitar/drum practice riff, hit judgments, combo multipliers, score summary, pause/resume, and browser-local high scores. It does not use a commercial emulator, game assets, or Runner’s High audio.
+- RAT ARCADE is a five-fret rhythm game with A/S/D/J/K and multi-touch frets, audio-clock timing, a 36-second original guitar/drum practice riff, hit judgments, combo multipliers, score summary, pause/resume, and browser-local high scores. The default level uses the supplied Rat Motel recording and a five-fret chart.
 - TIMING adjusts input judgment by -200 to +200 ms for headphone/device latency. A positive value treats input as later in the song. Turn it negative if your inputs feel consistently late.
 - The three-page Xerox Files zine uses verified release information and recording credits with links back to primary sources.
 - Responsive layouts, reduced-motion support, and keyboard-accessible controls.
@@ -35,7 +35,7 @@ The band styles its name **Runner's High** and identifies Jacksonville, Florida 
 - https://runnershigh.bandcamp.com/ — release catalog, including Update Me, Dress Code, GRASS-FED, and 2026 singles.
 - https://runnershigh.bandcamp.com/track/im-at-the-park — released April 17, 2026.
 
-Bandcamp supplies the official embedded playback and hosts its own cover artwork. Playback and artwork require a network connection and may be affected by a visitor’s content blocker; a direct Bandcamp link is included. No audio was scraped, downloaded, or rehosted. The artwork is the official cover, not a fabricated band image. The UI’s cut-paper wordmark is a design treatment, not an official logo.
+Bandcamp supplies the official embedded playback and hosts its own cover artwork. Playback and artwork require a network connection and may be affected by a visitor’s content blocker; a direct Bandcamp link is included. The arcade loads a separate stereo MP3 supplied for this game. The artwork is the official cover, not a fabricated band image. The UI’s cut-paper wordmark is a design treatment, not an official logo.
 
 ## Music player: add more Runner’s High songs
 
@@ -57,9 +57,9 @@ This is one entry in the `tracks` array, not the whole config file. These tracks
 
 ## Play Rat Motel in the arcade
 
-Get an MP3 or WAV from the band. In the arcade, choose **LOAD SONG** and select it. Audio is decoded on the visitor’s device and never uploaded. The game prepends a two-second count-in and creates an **AUTO CHART** from detected attacks. This is an approximate practice chart, not a transcription of the guitar part. For very dense audio it falls back to a half-second practice grid.
+Open RAT_ARCADE and press PLAY for Rat Motel. The game fetches the stereo MP3 on first opening the arcade. After four clicks, play the opening two-fret chord with A and D. The chart follows the recording’s changing tempo and uses playable patterns inspired by the guitar parts. Select Soundcheck for the original practice riff.
 
-For a more faithful level, author a chart against the exact recording and choose **LOAD CHART** after loading the audio. The file `charts/example.json` demonstrates the format; it is not a Rat Motel chart. Notes use seconds from the start of the original audio file; do not add the count-in. Lanes are 0–4 (green/red/yellow/blue/orange, A/S/D/J/K). Simultaneous times make chords. `duration` creates a sustain:
+For a local song, use **＋ .MP3** to generate a practice chart and **＋ .JSON** to replace it with a timed chart. Local imports stay in the browser. The file `charts/example.json` demonstrates the format; it is not a Rat Motel chart. Notes use seconds from the start of the original audio file; do not add the count-in. Lanes are 0–4 (green/red/yellow/blue/orange, A/S/D/J/K). Simultaneous times make chords. `duration` creates a sustain:
 
 ```json
 {
@@ -72,17 +72,7 @@ For a more faithful level, author a chart against the exact recording and choose
 }
 ```
 
-To publish a level for everyone, add the band-approved MP3 to `media/rat-motel.mp3`, its finished chart to `charts/rat-motel.json`, and add this entry to the `gameTracks` array in `content.json`:
-
-```json
-{
-  "title": "Rat Motel",
-  "audio": "media/rat-motel.mp3",
-  "chart": "charts/rat-motel.json"
-}
-```
-
-This adds Rat Motel to the arcade SONG selector. Omitting `chart` generates an approximate auto-chart. The actual recording and its authored chart are not bundled yet. Publishing audio requires the band’s permission. Bandcamp/Spotify page URLs are not audio files; the app cannot extract or synchronize their embedded audio.
+The default level pairs `media/rat-motel.mp3` with `charts/rat-motel.json` in `content.json`. Additional gameTracks entries can specify a title, audio path and optional chart path. Mark only one entry as default.
 
 ## Arcade controls
 
